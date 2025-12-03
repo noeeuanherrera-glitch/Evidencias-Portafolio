@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Simbólica de Ecuaciones</title>
+<style>
+/* Reset básico */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Variables de color */
+:root {
+    --primary-color: #00ff99; /* Verde claro */
+    --secondary-color: #aaaaaa; /* Gris claro */
+    --accent-color: #ffffff; /* Blanco */
+    --background: #1e1e1e; /* Fondo general */
+    --card-background: #2a2a2a; /* Tarjetas / secciones */
+    --border-color: #555555;
+    --shadow: 0 4px 6px rgba(0,0,0,0.5);
+    --shadow-lg: 0 10px 15px rgba(0,0,0,0.5);
+    --success-color: #10b981;
+    --danger-color: #f87171;
+}
+
+/* Body y contenedor */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #121212;
+    color: var(--primary-color);
+    min-height: 100vh;
+    padding: 40px 20px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.container {
+    background: var(--card-background);
+    border-radius: 16px;
+    padding: 40px;
+    box-shadow: var(--shadow-lg);
+    width: 100%;
+    max-width: 900px;
+}
+
+/* Títulos */
+h1 {
+    color: var(--primary-color);
+    text-align: center;
+    font-weight: 800;
+    font-size: 2.5em;
+    margin-bottom: 25px;
+}
+
+h2 {
+    color: var(--primary-color);
+    font-size: 1.5em;
+    font-weight: 700;
+    margin-top: 25px;
+    border-bottom: 2px solid var(--primary-color);
+    padding-bottom: 8px;
+}
+
+/* Inputs */
+input[type="text"] {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--primary-color);
+    border-radius: 10px;
+    font-size: 1.1em;
+    margin-bottom: 15px;
+    font-family: 'Courier New', monospace;
+    background: #121212;
+    color: var(--primary-color);
+    transition: border-color 0.3s;
+}
+
+input[type="text"]:focus {
+    outline: none;
+    border-color: var(--success-color);
+    box-shadow: 0 0 8px var(--success-color);
+}
+
+/* Botones */
+button {
+    background: var(--primary-color);
+    color: var(--accent-color);
+    font-weight: bold;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1.1em;
+    margin-right: 10px;
+    margin-bottom: 10px;
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    background: var(--success-color);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+/* Resultados */
+.result-box {
+    background: #1a1a1a;
+    border: 2px solid var(--primary-color);
+    padding: 20px;
+    border-radius: 12px;
+    font-size: 1.05em;
+    color: var(--accent-color);
+    margin-top: 15px;
+    box-shadow: var(--shadow);
+}
+
+.error-message {
+    color: var(--danger-color);
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+/* Tablas de despejes */
+.result-box table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.result-box table thead {
+    background: var(--primary-color);
+    color: var(--accent-color);
+}
+
+.result-box table th,
+.result-box table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.result-box table tbody tr:nth-child(even) {
+    background-color: #222;
+}
+
+.result-box table tbody tr:nth-child(odd) {
+    background-color: #333;
+}
+
+.result-box table tbody tr:hover {
+    background-color: #10b981;
+}
+
+/* Labels */
+label {
+    color: var(--primary-color);
+    font-weight: bold;
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.min.js"></script>
+</head>
+<body>
+<div class="container">
+    <h1>Calculadora Simbólica de Ecuaciones</h1>
+
+    <section>
+        <h2>1. Solución de Ecuaciones de una Variable (x)</h2>
+        <p>Introduce la ecuación lineal para despejar <strong>x</strong> (ej: 2x + 3 = x + 8):</p>
+        <input type="text" id="ecuacion" value="2x + 3 = x + 8">
+        <button onclick="resolverEcuacionParseada()">Resolver</button>
+        <div id="resDespejeParseado" class="result-box"></div>
+        <div id="mensajeError" class="error-message"></div>
+    </section>
+
+    <hr style="border-color: var(--primary-color);">
+
+    <section>
+        <h2>2. Despeje Simbólico de Fórmulas</h2>
+        <p>Introduce cualquier fórmula matemática (ej: C = 5(F - 32)/9):</p>
+        <label for="formulaLiteral">Fórmula:</label>
+        <input type="text" id="formulaLiteral" value="C = 5(F - 32)/9" placeholder="Ej: T = F*c/r">
+        <button onclick="procesarFormulaLiteral()">Generar Despejes Simbólicos</button>
+        <div id="resFormulaLiteral" class="result-box"></div>
+        <div id="mensajeErrorFormula" class="error-message"></div>
+    </section>
+</div>
+
+<script>
+function resolverEcuacionParseada() {
+    const ecuacion = document.getElementById("ecuacion").value;
+    const [izq, der] = ecuacion.split("=");
+    try {
+        const expr = math.parse(izq + " - (" + der + ")");
+        const sol = math.solve(expr, "x");
+        document.getElementById("resDespejeParseado").innerHTML =
+            `<strong>Resultado:</strong> x = ${math.format(sol, {precision: 5})}`;
+        document.getElementById("mensajeError").textContent = "";
+    } catch (e) {
+        document.getElementById("mensajeError").textContent = "Error al resolver. Revisa la ecuación.";
+        document.getElementById("resDespejeParseado").innerHTML = "";
+    }
+}
+
+function procesarFormulaLiteral() {
+    const formula = document.getElementById("formulaLiteral").value;
+    if (!formula.includes("=")) {
+        document.getElementById("mensajeErrorFormula").textContent = "La fórmula debe tener un '='";
+        return;
+    }
+    const [izq, der] = formula.split("=");
+    const variables = Array.from(new Set([...izq.match(/[a-zA-Z]/g) || [], ...der.match(/[a-zA-Z]/g) || []]));
+    let html = "<table><thead><tr><th>Variable</th><th>Despeje</th></tr></thead><tbody>";
+    variables.forEach(v => {
+        try {
+            // Usamos mathjs para evaluar despejes básicos
+            const sol = math.simplify(`${v} = solve(${formula}, ${v})`);
+            html += `<tr><td>${v}</td><td>${sol}</td></tr>`;
+        } catch {
+            html += `<tr><td>${v}</td><td>No se puede despejar simbólicamente</td></tr>`;
+        }
+    });
+    html += "</tbody></table>";
+    document.getElementById("resFormulaLiteral").innerHTML = html;
+    document.getElementById("mensajeErrorFormula").textContent = "";
+}
+</script>
+</body>
+</html>

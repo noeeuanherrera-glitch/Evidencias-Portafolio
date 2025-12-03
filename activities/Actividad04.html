@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Conversiones - Números Complejos</title>
+
+    <!-- Enlace al CSS global -->
+    <link rel="stylesheet" href="../css/estilos.css">
+
+    <!-- ==================== CSS COMPLETO ==================== -->
+    <style>
+    /* ==================== RESET BÁSICO ==================== */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    /* ==================== ESTRUCTURA GENERAL ==================== */
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: blueviolet;
+        padding: 20px;
+        line-height: 1.6;
+    }
+
+    .container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: green;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        padding: 30px;
+    }
+
+    /* ==================== ENCABEZADOS ==================== */
+    h1 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 30px;
+        font-weight: 300;
+        font-size: 28px;
+    }
+
+    h2 {
+        color: #2c3e50;
+        margin-bottom: 15px;
+        font-size: 18px;
+        font-weight: 500;
+    }
+
+    /* ==================== INSTRUCCIONES ==================== */
+    .instructions {
+        background-color: goldenrod;
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 25px;
+        font-size: 14px;
+        color: palevioletred;
+    }
+
+    .instructions ul {
+        margin-left: 20px;
+        margin-top: 10px;
+    }
+
+    .instructions li {
+        margin-bottom: 5px;
+    }
+
+    /* ==================== SECCIONES DE FORMULARIO ==================== */
+    .form-section {
+        margin-bottom: 25px;
+        border: 1px solid forestgreen;
+        border-radius: 6px;
+        padding: 20px;
+        background: darkgoldenrod;
+    }
+
+    .input-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    /* ==================== ETIQUETAS Y OPERADORES ==================== */
+    label {
+        min-width: 20px;
+        font-weight: 500;
+        color: #555;
+        font-size: 16px;
+    }
+
+    .operator {
+        font-size: 16px;
+        color: #666;
+        margin: 0 5px;
+        font-weight: 500;
+    }
+
+    /* ==================== CAMPOS DE ENTRADA ==================== */
+    input[type="text"] {
+        width: 100px;
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+        text-align: center;
+        font-family: 'Courier New', monospace;
+    }
+
+    input[type="text"]:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+    }
+
+    input[readonly] {
+        background-color: #f0f0f0 !important;
+        cursor: not-allowed;
+    }
+
+    /* ==================== RESULTADOS ==================== */
+    .result {
+        background-color: #f8f9fa;
+        padding: 15px;
+        border-radius: 4px;
+        border-left: 4px solid #3498db;
+        font-family: 'Courier New', monospace;
+        font-size: 16px;
+        color: #2c3e50;
+        min-height: 50px;
+        display: flex;
+        align-items: center;
+        font-weight: bold;
+    }
+
+    /* ==================== BOTÓN LIMPIAR ==================== */
+    .clear-btn {
+        background-color: #e74c3c;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        margin-top: 20px;
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+        font-weight: 500;
+    }
+
+    .clear-btn:hover {
+        background-color: #c0392b;
+        transform: translateY(-1px);
+    }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <!-- AGREGA AQUÍ TUS DATOS -->
+        <h3>Institución: Tecnológico de Software</h3>
+        <h3>Materia: Fundamentos de algebra</h3>
+        <h3>Docente: Jorge Pedrozo</h3>
+        <h3>Alumno: Noe Euan Herrera</h3>
+        <h3>Grupo: 1C</h3>
+        <br>
+
+        <h1>Calculadora de Conversiones de Números Complejos</h1>
+
+        <div class="instructions">
+            <strong>Instrucciones:</strong>
+            <ul>
+                <li>Ingresa un número complejo en cualquiera de las tres formas.</li>
+                <li>Las otras formas se calcularán automáticamente.</li>
+                <li>Los ángulos se expresan en radianes y múltiplos de pi.</li>
+                <li>Usa pi, pi/2, pi/4, sqrt(2), etc.</li>
+            </ul>
+        </div>
+
+        <!-- ==================== FORMA CARTESIANA ==================== -->
+        <div class="form-section">
+            <h2>Forma Cartesiana: a + bi</h2>
+            <div class="input-group">
+                <label>z =</label>
+                <input type="text" id="real" placeholder="a">
+                <span class="operator">+</span>
+                <input type="text" id="imag" placeholder="b">
+                <span class="operator">i</span>
+            </div>
+            <div class="result" id="cartesian-result">Ingresa los valores arriba</div>
+        </div>
+
+        <!-- ==================== FORMA POLAR ==================== -->
+        <div class="form-section">
+            <h2>Forma Polar: r(cos θ + i sin θ)</h2>
+            <div class="input-group">
+                <label>z =</label>
+                <input type="text" id="modulus" placeholder="r">
+                <span class="operator">(cos</span>
+                <input type="text" id="angle" placeholder="θ">
+                <span class="operator">+ i sin</span>
+                <input type="text" id="angle2" readonly>
+                <span class="operator">)</span>
+            </div>
+            <div class="result" id="polar-result">Ingresa los valores arriba</div>
+        </div>
+
+        <!-- ==================== FORMA EXPONENCIAL ==================== -->
+        <div class="form-section">
+            <h2>Forma Exponencial: re^(iθ)</h2>
+            <div class="input-group">
+                <label>z =</label>
+                <input type="text" id="exp-modulus" placeholder="r">
+                <span class="operator">e^(i*</span>
+                <input type="text" id="exp-angle" placeholder="θ">
+                <span class="operator">)</span>
+            </div>
+            <div class="result" id="exponential-result">Ingresa los valores arriba</div>
+        </div>
+
+        <button class="clear-btn" onclick="clearAll()">Limpiar Todo</button>
+
+    </div>
+
+    <!-- ==================== JAVASCRIPT COMPLETO ==================== -->
+    <script>
+    let isUpdating = false;
+
+    function parseNumber(input) {
+        if (!input && input !== 0) return 0;
+        const inputStr = input.toString().trim();
+        if (!inputStr) return 0;
+
+        let expression = inputStr
+            .replace(/sqrt\s*\(/gi, 'Math.sqrt(')
+            .replace(/pi\b/gi, 'Math.PI');
+
+        try {
+            const result = Function('"use strict"; return (' + expression + ')')();
+            if (isNaN(result) || !isFinite(result)) return 0;
+            return result;
+        } catch {
+            return 0;
+        }
+    }
+
+    function parseAngle(input) {
+        return parseNumber(input);
+    }
+
+    function angleToPI(angle) {
+        if (Math.abs(angle) < 1e-8) return "0";
+
+        const piMultiples = [
+            { value: Math.PI, text: "pi" },
+            { value: Math.PI/2, text: "pi/2" },
+            { value: Math.PI/3, text: "pi/3" },
+            { value: Math.PI/4, text: "pi/4" },
+            { value: Math.PI/6, text: "pi/6" }
+        ];
+
+        for (let pm of piMultiples) {
+            if (Math.abs(angle - pm.value) < 1e-8) return pm.text;
+        }
+
+        const ratio = angle / Math.PI;
+        if (Math.abs(ratio - Math.round(ratio)) < 1e-8) {
+            const k = Math.round(ratio);
+            return k === 1 ? "pi" : k + "*pi";
+        }
+
+        return angle.toFixed(6);
+    }
+
+    function formatNumber(num) {
+        if (Math.abs(num) < 1e-10) return "0";
+
+        if (Math.abs(num - Math.round(num)) < 1e-8)
+            return Math.round(num).toString();
+
+        return parseFloat(num.toFixed(6)).toString();
+    }
+
+    function normalizeAngle(angle) {
+        while (angle > Math.PI) angle -= 2 * Math.PI;
+        while (angle <= -Math.PI) angle += 2 * Math.PI;
+        return angle;
+    }
+
+    /* ============= ACTUALIZACIÓN DESDE CARTESIANA ============= */
+    function updateFromCartesian() {
+        if (isUpdating) return;
+        isUpdating = true;
+
+        const real = parseNumber(document.getElementById('real').value) || 0;
+        const imag = parseNumber(document.getElementById('imag').value) || 0;
+
+        const modulus = Math.sqrt(real*real + imag*imag);
+        let angle = normalizeAngle(Math.atan2(imag, real));
+
+        const mF = formatNumber(modulus);
+        const aF = angleToPI(angle);
+
+        document.getElementById('modulus').value = mF;
+        document.getElementById('angle').value = aF;
+        document.getElementById('angle2').value = aF;
+
+        document.getElementById('exp-modulus').value = mF;
+        document.getElementById('exp-angle').value = aF;
+
+        updateResults(real, imag, modulus, angle);
+        isUpdating = false;
+    }
+
+    /* ============= DESDE POLAR ============= */
+    function updateFromPolar() {
+        if (isUpdating) return;
+        isUpdating = true;
+
+        const modulus = parseNumber(document.getElementById('modulus').value) || 0;
+        const angle = normalizeAngle(parseAngle(document.getElementById('angle').value) || 0);
+
+        const aF = angleToPI(angle);
+        document.getElementById('angle2').value = aF;
+
+        const real = modulus * Math.cos(angle);
+        const imag = modulus * Math.sin(angle);
+
+        document.getElementById('real').value = formatNumber(real);
+        document.getElementById('imag').value = formatNumber(imag);
+
+        document.getElementById('exp-modulus').value = formatNumber(modulus);
+        document.getElementById('exp-angle').value = aF;
+
+        updateResults(real, imag, modulus, angle);
+        isUpdating = false;
+    }
+
+    /* ============= DESDE EXPONENCIAL ============= */
+    function updateFromExponential() {
+        if (isUpdating) return;
+        isUpdating = true;
+
+        const modulus = parseNumber(document.getElementById('exp-modulus').value) || 0;
+        const angle = normalizeAngle(parseAngle(document.getElementById('exp-angle').value) || 0);
+
+        const real = modulus * Math.cos(angle);
+        const imag = modulus * Math.sin(angle);
+
+        document.getElementById('real').value = formatNumber(real);
+        document.getElementById('imag').value = formatNumber(imag);
+
+        const aF = angleToPI(angle);
+
+        document.getElementById('modulus').value = formatNumber(modulus);
+        document.getElementById('angle').value = aF;
+        document.getElementById('angle2').value = aF;
+
+        updateResults(real, imag, modulus, angle);
+        isUpdating = false;
+    }
+
+    /* ============= MOSTRAR RESULTADOS ============= */
+    function updateResults(real, imag, modulus, angle) {
+        const aTxt = angleToPI(angle);
+
+        let cart = "";
+        if (real !== 0) cart += formatNumber(real);
+        if (imag > 0) cart += (real !== 0 ? " + " : "") + (imag === 1 ? "i" : formatNumber(imag) + "i");
+        if (imag < 0) cart += (real !== 0 ? " - " : "-") + (imag === -1 ? "i" : formatNumber(-imag) + "i");
+        if (cart === "") cart = "0";
+
+        document.getElementById('cartesian-result').textContent = "z = " + cart;
+        document.getElementById('polar-result').textContent = "z = " + formatNumber(modulus) + "(cos(" + aTxt + ") + i sin(" + aTxt + "))";
+        document.getElementById('exponential-result').textContent = "z = " + formatNumber(modulus) + "e^(i*" + aTxt + ")";
+    }
+
+    /* ============= LIMPIAR ============= */
+    function clearAll() {
+        const inputs = document.querySelectorAll('input[type="text"]');
+        inputs.forEach(i => { if (!i.readOnly) i.value = ""; });
+
+        const results = document.querySelectorAll('.result');
+        results.forEach(r => r.textContent = "Ingresa los valores arriba");
+    }
+
+    /* ============= EVENTOS ============= */
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('real').addEventListener('input', updateFromCartesian);
+        document.getElementById('imag').addEventListener('input', updateFromCartesian);
+
+        document.getElementById('modulus').addEventListener('input', updateFromPolar);
+        document.getElementById('angle').addEventListener('input', () => {
+            document.getElementById('angle2').value = document.getElementById('angle').value;
+            updateFromPolar();
+        });
+
+        document.getElementById('exp-modulus').addEventListener('input', updateFromExponential);
+        document.getElementById('exp-angle').addEventListener('input', updateFromExponential);
+    });
+    </script>
+</body>
+</html>

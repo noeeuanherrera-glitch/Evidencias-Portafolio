@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Operaciones Algebraicas</title>
+
+    <style>
+        /* Reset y configuración base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #1a1a1a;
+            color: gray;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Contenedor principal */
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 2rem;
+        }
+
+        /* Título */
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: #3b82f6;
+            margin-bottom: 3rem;
+        }
+
+        /* Sección de inputs */
+        .input-section {
+            margin-bottom: 2rem;
+        }
+
+        .field-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: rebeccapurple;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Campos de texto */
+        textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 1rem;
+            background-color: gold;
+            border: 2px solid violet;
+            border-radius: 8px;
+            color: brown;
+            font-size: 1rem;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #fbbf24;
+        }
+
+        textarea::placeholder {
+            color: #888888;
+        }
+
+        /* Botón de calcular */
+        .calculate-button {
+            width: 100%;
+            padding: 1rem;
+            background-color: #3b82f6;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .calculate-button:hover {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .calculate-button:active {
+            transform: translateY(0);
+        }
+
+        /* Sección de resultados */
+        .result-section {
+            margin-top: 2rem;
+        }
+
+        .info-card {
+            background-color: #2d2d2d;
+            border: 2px solid #fbbf24;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .info-card h3 {
+            color: #fbbf24;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .result-content {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #ffffff;
+            background-color: #1a1a1a;
+            padding: 1rem;
+            border-radius: 6px;
+            border-left: 4px solid #fbbf24;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Media queries para responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+                margin-bottom: 2rem;
+            }
+
+            textarea {
+                min-height: 80px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Calculadora de Variables</h1>
+
+        <div class="input-section">
+            <div class="field-group">
+                <label for="variables">Variables:</label>
+                <textarea id="variables" placeholder="Ejemplo: feature_cost, w1 = 1, w2 = 2, w3 = 3"></textarea>
+            </div>
+
+            <div class="field-group">
+                <label for="equations">Ecuaciones:</label>
+                <textarea id="equations" placeholder="Ejemplo: feature_cost = w1 * w2 + w3"></textarea>
+            </div>
+
+            <button id="calculate-btn" class="calculate-button">Calcular</button>
+        </div>
+
+        <div class="result-section">
+            <div class="info-card">
+                <h3>Resultado:</h3>
+                <div id="result" class="result-content">
+                    Ingresa las variables y ecuaciones para ver el resultado
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class Calculator {
+            constructor() {
+                this.variablesInput = document.getElementById('variables');
+                this.equationsInput = document.getElementById('equations');
+                this.calculateButton = document.getElementById('calculate-btn');
+                this.resultDiv = document.getElementById('result');
+                this.init();
+            }
+
+            init() {
+                this.calculateButton.addEventListener('click', () => this.calculate());
+
+                this.variablesInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && e.ctrlKey) this.calculate();
+                });
+
+                this.equationsInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && e.ctrlKey) this.calculate();
+                });
+            }
+
+            parseVariables(text) {
+                const variables = {};
+                const lines = text.split('\n').filter(l => l.trim());
+
+                for (const line of lines) {
+                    const parts = line.split(',').map(p => p.trim());
+                    for (const part of parts) {
+                        if (!part) continue;
+                        const match = part.match(/^(\w+)\s*=\s*(.+)$/);
+                        if (match) {
+                            const [, name, value] = match;
+                            variables[name] = this.evaluateExpression(value.trim(), variables);
+                        } else {
+                            const name = part.trim();
+                            variables[name] = variables[name] ?? 0;
+                        }
+                    }
+                }
+                return variables;
+            }
+
+            evaluateExpression(expr, variables) {
+                if (!/^[a-zA-Z0-9+\-*/().\s^]+$/.test(expr))
+                    throw new Error(`Caracteres no válidos en: ${expr}`);
+
+                let processed = expr.replace(/\^/g, '**');
+
+                for (const [name, value] of Object.entries(variables)) {
+                    processed = processed.replace(new RegExp(`\\b${name}\\b`, 'g'), value);
+                }
+
+                if (/[a-zA-Z]/.test(processed))
+                    throw new Error(`Variables sin definir en: ${processed}`);
+
+                try {
+                    return Function(`"use strict"; return (${processed})`)();
+                } catch {
+                    throw new Error(`Error al evaluar: ${processed}`);
+                }
+            }
+
+            calculate() {
+                try {
+                    const vars = this.parseVariables(this.variablesInput.value.trim());
+                    const equations = this.equationsInput.value.trim().split('\n');
+                    const results = [];
+
+                    for (const eq of equations) {
+                        if (!eq.trim()) continue;
+
+                        const match = eq.match(/^(\w+)\s*=\s*(.+)$/);
+                        if (match) {
+                            const [, name, expr] = match;
+                            const value = this.evaluateExpression(expr, vars);
+                            vars[name] = value;
+                            results.push(`${name} = ${value}`);
+                        } else {
+                            const result = this.evaluateExpression(eq, vars);
+                            results.push(`${eq} = ${result}`);
+                        }
+                    }
+
+                    if (results.length === 0)
+                        this.showResult('No se encontraron ecuaciones válidas', 'warning');
+                    else
+                        this.showResult(results.join('\n'), 'success');
+
+                } catch (error) {
+                    this.showResult(error.message, 'error');
+                }
+            }
+
+            showResult(message, type = 'success') {
+                this.resultDiv.textContent = message;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => new Calculator());
+    </script>
+
+</body>
+</html>

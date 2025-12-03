@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actividad 2 - Recta Numérica Interactiva</title>
+
+    <!-- Enlace al CSS global -->
+    <link rel="stylesheet" href="../css/estilos.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #0f0f0f;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .header-box {
+            background: #1c1c1c;
+            padding: 20px;
+            border-left: 5px solid #3b82f6;
+            margin-bottom: 25px;
+        }
+
+        .header-box h2 {
+            margin-bottom: 6px;
+            font-weight: 400;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #3b82f6;
+            font-weight: 300;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #1a1a1a;
+            padding: 25px;
+            border-radius: 12px;
+            border: 2px solid #3b82f6;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-size: 1.1rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border-radius: 6px;
+            border: 2px solid #3b82f6;
+            background: #2d2d2d;
+            color: white;
+            font-size: 1rem;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 12px;
+            width: 100%;
+            border-radius: 6px;
+            border: none;
+            font-size: 1.1rem;
+            background: #3b82f6;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #2563eb;
+        }
+
+        .result-box {
+            margin-top: 25px;
+            padding: 15px;
+            background: #111;
+            border-left: 5px solid #fbbf24;
+        }
+
+        .recta {
+            margin-top: 30px;
+            height: 120px;
+            background: #111;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            border: 2px solid #3b82f6;
+            overflow: hidden;
+        }
+
+        .line {
+            position: absolute;
+            width: 100%;
+            height: 3px;
+            background: white;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .marker {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #fbbf24;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .classification-box {
+            background: #222;
+            border-left: 5px solid #3b82f6;
+            padding: 15px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header-box">
+        <h2><strong>Institución:</strong> Tecnológico de Software</h2>
+        <h2><strong>Materia:</strong> Fundamentos de Álgebra</h2>
+        <h2><strong>Docente:</strong> Jorge Pedrozo</h2>
+        <h2><strong>Alumno:</strong> Noe Euan Herrera</h2>
+        <h2><strong>Grupo:</strong> 1C</h2>
+    </div>
+
+    <h1>Actividad 2 — Recta Numérica Interactiva</h1>
+
+    <div class="container">
+        <label>Ingresa un número (puede ser entero, decimal o fracción):</label>
+        <input type="text" id="numero" placeholder="Ejemplo: 3, 4.5, -2/3, 0.25">
+
+        <button onclick="procesarNumero()">Procesar Número</button>
+
+        <div class="result-box" id="resultado">
+            Aquí aparecerá la clasificación del número.
+        </div>
+
+        <h2 style="margin-top: 30px; color:#fbbf24;">Recta Numérica:</h2>
+
+        <div class="recta" id="recta">
+            <div class="line"></div>
+        </div>
+
+        <div class="classification-box" id="datos-extendidos">
+            Aquí aparecerán los datos extendidos del número.
+        </div>
+    </div>
+
+    <script>
+        function evaluarExpresion(valor) {
+            if (valor.includes("/")) {
+                let partes = valor.split("/");
+                return parseFloat(partes[0]) / parseFloat(partes[1]);
+            }
+            return parseFloat(valor);
+        }
+
+        function clasificarNumero(n) {
+            if (Number.isInteger(n)) return "Entero (ℤ)";
+            if (n % 1 !== 0) return "Decimal (ℝ)";
+            return "Número Real";
+        }
+
+        function esRacional(n, str) {
+            return str.includes("/") || Number.isInteger(n);
+        }
+
+        function procesarNumero() {
+            const valor = document.getElementById("numero").value.trim();
+            if (!valor) return alert("Escribe un número primero.");
+
+            let numero;
+            try {
+                numero = evaluarExpresion(valor);
+            } catch {
+                alert("El número ingresado no es válido.");
+                return;
+            }
+
+            let tipo = clasificarNumero(numero);
+            let racional = esRacional(numero, valor) ? "Racional (ℚ)" : "Irracional (ℚ')";
+
+            document.getElementById("resultado").innerHTML = `
+                <strong>Valor:</strong> ${numero}<br>
+                <strong>Clasificación:</strong> ${tipo}<br>
+                <strong>Pertenencia:</strong> ${racional}
+            `;
+
+            ubicarEnRecta(numero);
+            generarDatosExtendidos(numero, tipo, racional);
+        }
+
+        function ubicarEnRecta(n) {
+            const recta = document.getElementById("recta");
+            recta.innerHTML = '<div class="line"></div>';
+
+            const marker = document.createElement("div");
+            marker.classList.add("marker");
+
+            let pos = 50 + n * 5;
+
+            if (pos < 0) pos = 0;
+            if (pos > 100) pos = 100;
+
+            marker.style.left = pos + "%";
+            marker.style.top = "50%";
+
+            recta.appendChild(marker);
+        }
+
+        function generarDatosExtendidos(n, tipo, racional) {
+            let abs = Math.abs(n);
+            let cuadrado = n * n;
+            let doble = n * 2;
+            let mitad = n / 2;
+
+            document.getElementById("datos-extendidos").innerHTML = `
+                <strong>Valor Absoluto:</strong> ${abs}<br>
+                <strong>Cuadrado:</strong> ${cuadrado}<br>
+                <strong>Doble:</strong> ${doble}<br>
+                <strong>Mitad:</strong> ${mitad}<br>
+                <br>
+                <strong>Conclusión:</strong><br>
+                El número ingresado pertenece a la categoría: <strong>${tipo}</strong><br>
+                Y además: <strong>${racional}</strong>.
+            `;
+        }
+    </script>
+
+</body>
+</html>
